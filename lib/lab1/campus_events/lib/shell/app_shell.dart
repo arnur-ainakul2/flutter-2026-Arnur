@@ -95,7 +95,8 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
+      final favouriteCount=_items.where((item)=>item.favourite).length;
+      final pages = [
       EventListScreen(
         items: _items,
         onFavourite: _toggleFavourite,

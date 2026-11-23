@@ -24,20 +24,20 @@ class _EventListScreenState extends State<EventListScreen> {
   String _query = '';
   EventCategory? _category;
   bool _pastOnly = false;
+  bool _modeOnly=false;
+  
 
   List<Item> get _filteredItems {
     final now = DateTime.now();
 
     return widget.items.where((item) {
-      final matchesQuery = item.title.toLowerCase().contains(
-        _query.toLowerCase(),
-      );
-
+      final matchesQuery = item.title.toLowerCase().contains(_query.toLowerCase());
       final matchesCategory = _category == null || item.category == _category;
 
       final matchesPast = !_pastOnly || item.when.isBefore(now);
+      final matchesMode = !_modeOnly ||item.isOnline;
 
-      return matchesQuery && matchesCategory && matchesPast;
+      return matchesQuery && matchesCategory && matchesPast&&matchesMode;
     }).toList()..sort((a, b) {
       if (a.isPast != b.isPast) {
         return a.isPast ? 1 : -1;

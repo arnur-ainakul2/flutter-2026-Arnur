@@ -5,7 +5,8 @@ enum EventCategory {
   sport(label: 'Sport', icon: Icons.sports),
   art(label: 'Art', icon: Icons.palette),
   science(label: 'Science', icon: Icons.science),
-  social(label: 'Social', icon: Icons.people);
+  social(label: 'Social', icon: Icons.people),
+  music(label: 'Music', icon: Icons.music_note);
 
   const EventCategory({required this.label, required this.icon});
 
@@ -18,5 +19,6 @@ enum EventCategory {
     EventCategory.art => scheme.secondary,
     EventCategory.science => scheme.primaryContainer,
     EventCategory.social => scheme.secondaryContainer,
+    EventCategory.music => scheme.errorContainer,
   };
 }
