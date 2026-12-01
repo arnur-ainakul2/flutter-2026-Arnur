@@ -329,7 +329,11 @@ The release build was also installed from the file on a Pixel 7 emulator
 That screenshot proves the values and the release-only Settings screen. The real
 phone is still the box that cannot be ticked from this machine.
 
-### GitHub Release (owner action)
+### GitHub Release
+
+Published at
+<https://github.com/arnur-ainakul2/flutter-2026-Arnur/releases/tag/v1.0.1>
+with `app-arm64-v8a-release.apk` (17.2 MB, `sha256:12f10629...`) attached:
 
 ```bash
 gh release create v1.0.1 \
@@ -338,7 +342,7 @@ gh release create v1.0.1 \
   --notes "Try it on your phone: install app-arm64-v8a-release.apk and open Users."
 ```
 
-Then capture `docs/screenshot_release_page.png` from the release page.
+`docs/screenshot_release_page.png` is the page itself.
 
 ---
 
@@ -369,6 +373,6 @@ imports at all.
 - [ ] Copy `C:\Users\ARnur\keys\upload-keystore.jks` to an off-laptop backup.
 - [ ] Install the arm64 APK from `releases/1.0.1+2/` on a real phone over mobile
       data and replace `docs/screenshot_about_release.png` with the phone capture.
-- [ ] Create GitHub Release `v1.0.1` with the arm64 APK attached; capture
+- [x] Create GitHub Release `v1.0.1` with the arm64 APK attached; capture
       `docs/screenshot_release_page.png`.
-- [ ] `git push` the week14 commits.
+- [x] `git push` the week14 commits.

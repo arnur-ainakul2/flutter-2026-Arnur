@@ -190,7 +190,9 @@ and About was captured there. The real phone is still the owner action below.
 
 ![Android 12 splash from the release build](docs/screenshot_splash_release.png)
 
-GitHub Release `v1.0.1` (title from `pubspec.yaml`, arm64 APK attached):
+GitHub Release `v1.0.1` is published with the arm64 APK attached:
+
+<https://github.com/arnur-ainakul2/flutter-2026-Arnur/releases/tag/v1.0.1>
 
 ```bash
 gh release create v1.0.1 \
@@ -200,6 +202,8 @@ gh release create v1.0.1 \
 install from this source, and open Users. Offline cache, dark mode and the
 About screen are included."
 ```
+
+![GitHub Release v1.0.1 with the arm64 APK](docs/screenshot_release_page.png)
 
 ## 6. The fourteen boxes
 
@@ -236,16 +240,15 @@ Each box has a proof that fits one sentence.
 - [x] **14. Quality gates green** - `flutter analyze` 0, `dart format .` 0
       changed, `flutter test` all green, `tool/check_layers.sh` silent.
 
-Two boxes are owner actions because they need the physical phone and the GitHub
-account, not because the build is missing them:
+The GitHub Release is published (`v1.0.1`, arm64 APK attached, see
+`docs/screenshot_release_page.png`). One box remains an owner action because it
+needs the physical phone, not because the build is missing it:
 
 - [ ] **Install on a real phone over mobile data** - file:
-      `releases/1.0.1+2/app-arm64-v8a-release.apk`. The release build was also
-      smoke-tested on a Pixel 7 emulator (Android 12+) before hand-off, and
-      `docs/screenshot_about_release.png` is from that run.
-- [ ] **GitHub Release `v1.0.1` with the arm64 APK attached and
-      `docs/screenshot_release_page.png` committed** - command above; the local
-      APK is ready.
+      `releases/1.0.1+2/app-arm64-v8a-release.apk` (or the GitHub Release asset).
+      The release build was smoke-tested on a Pixel 7 emulator (Android 15)
+      before hand-off, and `docs/screenshot_about_release.png` is from that run.
+      Replace it with the phone capture when the box is ticked.
 
 > A release is a release when all fourteen boxes are ticked, not when the build
 > command succeeds.

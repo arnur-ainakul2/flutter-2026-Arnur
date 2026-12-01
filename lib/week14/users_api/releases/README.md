@@ -4,7 +4,7 @@ Everything in this folder is produced by a build and is **not** committed
 (`.gitignore` keeps only this README). The installable APK is attached to the
 GitHub Release instead.
 
-Expected layout after `tool/make_release.ps1`:
+Expected layout after the two build commands in the project README:
 
 ```text
 releases/
@@ -12,8 +12,11 @@ releases/
     app-arm64-v8a-release.apk   # the file a phone installs
     app-armeabi-v7a-release.apk
     app-x86_64-release.apk
+    app-release.aab             # Play upload, not installable
     symbols/                    # per-build, needed by flutter symbolize
+    SHA256SUMS.txt
 ```
 
-The `.aab` for Play lives in `build/app/outputs/bundle/release/`; it cannot be
-installed directly.
+`v1.0.1` is published at
+<https://github.com/arnur-ainakul2/flutter-2026-Arnur/releases/tag/v1.0.1>
+with `app-arm64-v8a-release.apk` attached.
