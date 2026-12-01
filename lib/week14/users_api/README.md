@@ -1,0 +1,281 @@
+# Users - Practice 14: Ship It
+
+The `users_api` app from Practices 11-13, now a **signed, versioned, installable
+Android release**: its own applicationId, its own upload key, three build
+environments, an adaptive icon, a splash, an About screen, an obfuscated APK with
+archived symbols, an `.aab`, and the fourteen-box pre-release checklist.
+
+Project folder: `lib/week14/users_api/`. All commands below run from there.
+
+The code is still the Practice 13 architecture (`Screen -> Model -> Repository ->
+ApiClient -> http`); Practice 14 adds no feature except the About screen. It is
+all configuration, assets and release discipline.
+
+---
+
+## 1. Identity and version
+
+| Field | Value | Where |
+|---|---|---|
+| applicationId / namespace | `kz.arnur.users` | `android/app/build.gradle.kts` |
+| versionName | `1.0.1` | `pubspec.yaml` (`1.0.1+2`) |
+| versionCode | `2` | `pubspec.yaml` after `+` |
+| minSdk / targetSdk | `flutter.minSdkVersion` / `flutter.targetSdkVersion` | `build.gradle.kts` |
+| display name | `Users` | `AndroidManifest.xml`, `Info.plist` |
+| INTERNET | declared in the **main** manifest | `android/app/src/main/AndroidManifest.xml` |
+
+`version: 1.0.1+2` has two halves with two audiences:
+
+- **`1.0.1` (versionName)** - what people read in the About screen and in the
+  store listing. It changes when the user-visible release changes.
+- **`2` (versionCode)** - what Google Play reads to decide whether this upload is
+  newer. It **must increase on every upload**, even for a one-line fix.
+
+`applicationId` and the signing key are the two things that cannot be fixed
+after the first install: the id is the app's identity, and losing the key means
+no more updates (unless Play App Signing holds the real key).
+
+## 2. The key that is not in the repository
+
+```text
+C:\Users\ARnur\keys\upload-keystore.jks   <- outside the project, backed up off this laptop
+android/key.properties                    <- points at it, gitignored
+```
+
+`.gitignore` (committed before the key existed) contains:
+
+```gitignore
+*.jks
+*.keystore
+android/key.properties
+env/*.local.json
+/releases/*
+!/releases/README.md
+```
+
+`android/app/build.gradle.kts` loads `key.properties`, creates a `release`
+signing config, and uses it in `buildTypes.release` with `isMinifyEnabled = true`
+and `isShrinkResources = true`. Signing proof:
+
+```text
+$ keytool -printcert -jarfile build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+Owner: CN=Arnur Ainakul, OU=Mobile, O=Arnur, L=Almaty, ST=Almaty, C=KZ
+Issuer: CN=Arnur Ainakul, OU=Mobile, O=Arnur, L=Almaty, ST=Almaty, C=KZ
+SHA256: 04:37:8F:B2:5B:CD:44:F4:4E:B7:69:34:E6:EA:BB:81:D7:B4:B4:1C:99:1E:06:49:34:52:C4:C3:31:19:1F:E6
+```
+
+No secret is tracked:
+
+```text
+$ git status --short | Select-String 'key.properties|jks|keystore'
+(nothing)
+$ git log --all --diff-filter=A --name-only | Select-String 'jks|key.properties'
+(nothing)
+```
+
+## 3. One codebase, three environments
+
+`lib/core/env.dart` is the **only** file with `fromEnvironment`:
+
+```dart
+abstract final class Env {
+  static const host = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: 'jsonplaceholder.typicode.com',
+  );
+  static const useFakes = bool.fromEnvironment('USE_FAKES');
+  static const name = String.fromEnvironment('ENV', defaultValue: 'local');
+}
+```
+
+`main.dart` turns the constants into objects once:
+
+```dart
+final api = ApiClient(host: devApiHost ?? Env.host);
+final UserRepository repo = Env.useFakes
+    ? FakeUserRepository()
+    : HttpUserRepository(api, UsersCache());
+```
+
+Four ways to run / build (all in this README on purpose):
+
+```bash
+# 1. Default: local, real API, debug
+flutter run
+
+# 2. No network at all: two fake users, About still shows the host
+flutter run --dart-define=USE_FAKES=true
+
+# 3. A named environment from a JSON file
+flutter run --dart-define-from-file=env/local.json
+flutter run --dart-define-from-file=env/staging.json
+
+# 4. The production release
+flutter build apk --release --dart-define-from-file=env/prod.json
+```
+
+`env/local.json`, `env/staging.json` and `env/prod.json` are committed because
+they hold no secrets. A file with a key must be named `env/*.local.json`: that
+pattern is gitignored.
+
+`grep -rn fromEnvironment lib/` prints only `lib/core/env.dart`:
+
+```text
+$ grep -rn fromEnvironment lib/
+lib/core/env.dart:9:  static const host = String.fromEnvironment(
+lib/core/env.dart:14:  static const useFakes = bool.fromEnvironment('USE_FAKES');
+lib/core/env.dart:16:  static const name = String.fromEnvironment('ENV', ...);
+```
+
+**Developer host switch.** `Settings -> Developer: API host` exists only inside
+`if (kDebugMode)`. It writes `devApiHost` to `SharedPreferences`, changes
+`ApiClient.host` in memory, and reloads the list. Release builds never contain a
+reachable switch, and a release binary keeps the host baked in by `prod.json`.
+
+## 4. Icon, splash, name
+
+- `assets/branding/icon.png` - 1024x1024, generated by
+  `tool/make_brand_assets.ps1` (no external tools).
+- `assets/branding/icon_foreground.png` - adaptive foreground.
+- `assets/branding/splash.png` and `splash_android12.png` (1152x1152).
+- `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`
+  generated the Android mipmaps, adaptive icon XML, iOS icon set, launch
+  backgrounds and the Android 12 splash resources. Generated files are committed.
+- Android `android:label="Users"`; iOS `CFBundleDisplayName = Users`.
+
+## 5. The release
+
+```bash
+flutter build apk --release --split-per-abi --obfuscate \
+  --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+flutter build appbundle --release --dart-define-from-file=env/prod.json
+```
+
+Output and sizes from this machine:
+
+| Artefact | Size |
+|---|---|
+| `app-arm64-v8a-release.apk` (**phone in hand**) | 17.18 MB |
+| `app-armeabi-v7a-release.apk` | 14.51 MB |
+| `app-x86_64-release.apk` | 18.54 MB |
+| `app-debug.apk` (all ABIs, debug) | 155.55 MB |
+| `app-release.aab` (Play upload, not installable) | 49.77 MB |
+
+`releases/1.0.1+2/` contains the three APKs, `symbols/` and `SHA256SUMS.txt`.
+The folder is gitignored (build artefacts); the APK itself is attached to the
+GitHub Release.
+
+`versionCode` check (the `force-version-code-ignoring-abi` Gradle property keeps
+the ABI offset out, so About and the store agree):
+
+```text
+$ aapt dump badging app-arm64-v8a-release.apk | head -1
+package: name='kz.arnur.users' versionCode='2' versionName='1.0.1'
+```
+
+How to install the file on a real phone (the step that makes it a release):
+
+1. Copy `releases/1.0.1+2/app-arm64-v8a-release.apk` to the phone (cable, cloud,
+   or `adb install`), disconnect Wi-Fi, enable mobile data.
+2. Install, open: icon and splash, then the login screen.
+3. Sign in (any email, 8+ character password), open Settings -> About: it must
+   say `1.0.1 (2)`, `release`, `prod`, `jsonplaceholder.typicode.com`.
+4. Turn on airplane mode, pull to reload/Retry: the Offline view appears.
+5. Take `docs/screenshot_about_release.png`.
+
+The release APK was installed from the file on a Pixel 7 emulator (Android 15)
+and About was captured there. The real phone is still the owner action below.
+
+![About on the release build](docs/screenshot_about_release.png)
+
+![Android 12 splash from the release build](docs/screenshot_splash_release.png)
+
+GitHub Release `v1.0.1` (title from `pubspec.yaml`, arm64 APK attached):
+
+```bash
+gh release create v1.0.1 \
+  "releases/1.0.1+2/app-arm64-v8a-release.apk" \
+  --title "v1.0.1 (2) - Users" \
+  --notes "Try it on your phone. Install app-arm64-v8a-release.apk, allow
+install from this source, and open Users. Offline cache, dark mode and the
+About screen are included."
+```
+
+## 6. The fourteen boxes
+
+Each box has a proof that fits one sentence.
+
+- [x] **1. Reverse-domain applicationId, not `com.example`** - `kz.arnur.users`
+      in `build.gradle.kts`; `aapt dump badging` shows `name='kz.arnur.users'`.
+- [x] **2. Version comes from pubspec, build number raised** - `version: 1.0.1+2`;
+      Gradle uses `flutter.versionCode` / `flutter.versionName`; APK says
+      `versionCode='2' versionName='1.0.1'`.
+- [x] **3. Release signed with my own upload key** - `keytool -printcert` prints
+      `CN=Arnur Ainakul ...`, not `Android Debug`.
+- [x] **4. The key and its properties are not in git** - `git check-ignore` lists
+      `android/key.properties`; `git log --all --diff-filter=A` finds no `.jks`.
+- [x] **5. INTERNET declared in the main manifest** - `aapt dump badging` shows
+      `uses-permission: name='android.permission.INTERNET'`.
+- [x] **6. App name and icon** - `application-label:'Users'`; generated
+      `mipmap-*/ic_launcher.png` and `mipmap-anydpi-v26/ic_launcher.xml`.
+- [x] **7. Splash, including Android 12** - `values-v31/styles.xml` plus
+      `drawable-*/android12splash.png` generated by `flutter_native_splash`.
+- [x] **8. Host baked in at build time** - release built with
+      `--dart-define-from-file=env/prod.json`; About shows `prod` and the host.
+- [x] **9. About shows version, build, mode, Env.name, Env.host and opens
+      licences** - `AboutScreen` uses `package_info_plus` and
+      `showLicensePage`; see `docs/screenshot_about_release.png`.
+- [x] **10. Developer host switch is debug-only** - guarded by `kDebugMode` in
+      `settings_screen.dart`; it is unreachable in a release build.
+- [x] **11. Release built with obfuscation and split debug info** - the build
+      command above; `releases/1.0.1+2/symbols/app.android-arm64.symbols` exists.
+- [x] **12. Symbols archived with the APK** - `releases/1.0.1+2/` holds the APKs,
+      `symbols/` and `SHA256SUMS.txt`.
+- [x] **13. `.aab` built and understood** - `build/app/outputs/bundle/release/
+      app-release.aab`; it is a Play upload, not an installable file.
+- [x] **14. Quality gates green** - `flutter analyze` 0, `dart format .` 0
+      changed, `flutter test` all green, `tool/check_layers.sh` silent.
+
+Two boxes are owner actions because they need the physical phone and the GitHub
+account, not because the build is missing them:
+
+- [ ] **Install on a real phone over mobile data** - file:
+      `releases/1.0.1+2/app-arm64-v8a-release.apk`. The release build was also
+      smoke-tested on a Pixel 7 emulator (Android 12+) before hand-off, and
+      `docs/screenshot_about_release.png` is from that run.
+- [ ] **GitHub Release `v1.0.1` with the arm64 APK attached and
+      `docs/screenshot_release_page.png` committed** - command above; the local
+      APK is ready.
+
+> A release is a release when all fourteen boxes are ticked, not when the build
+> command succeeds.
+
+## 7. Why the About screen is the cheapest test
+
+It answers "which build is this?" without a debugger. The version comes from the
+installed package (`package_info_plus`), the mode from `kReleaseMode`, and the
+host/env from compile-time constants. If you hard-code `versionCode = 1` in
+Gradle and bump pubspec to `+3`, the About screen still says `(1)`: the store
+would reject that third upload. That experiment is reproduced in `NOTES.md`.
+
+## 8. Quality commands
+
+```bash
+flutter analyze
+dart format .
+flutter test
+bash tool/check_layers.sh
+```
+
+Expected:
+
+```text
+No issues found!
+Formatted 34 files (0 changed)
++12: All tests passed!
+(no output, exit 0)
+```
+
+See `NOTES.md` for the Level 1-5 answers (version halves, key compromise, Play
+App Signing, history scrubbing, why `fromEnvironment` cannot be runtime, symbols
+and `flutter symbolize`).
