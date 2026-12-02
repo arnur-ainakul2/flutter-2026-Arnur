@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripbook/features/trips/trip.dart';
+import 'package:tripbook/features/trips/trip_status.dart';
 
 void main() {
   final json = <String, dynamic>{
@@ -42,5 +43,20 @@ void main() {
   test('an unknown status falls back to planned', () {
     final trip = Trip.fromJson({...json, 'status': 'archived'});
     expect(trip.status, TripStatus.planned);
+  });
+
+  test('isUpcoming is true only while the end date is ahead', () {
+    final future = Trip.fromJson({
+      ...json,
+      'endDate': DateTime.now().add(const Duration(days: 2)).toIso8601String(),
+    });
+    final past = Trip.fromJson({
+      ...json,
+      'endDate': DateTime.now()
+          .subtract(const Duration(days: 2))
+          .toIso8601String(),
+    });
+    expect(future.isUpcoming, isTrue);
+    expect(past.isUpcoming, isFalse);
   });
 }

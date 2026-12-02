@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import 'core/ui/app_routes.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
+import 'features/catalogue/country_args.dart';
 import 'features/catalogue/country_detail_screen.dart';
 import 'features/settings/about_screen.dart';
 import 'features/settings/settings_model.dart';
 import 'features/shell/home_shell.dart';
+import 'features/trips/trip_form_args.dart';
 import 'features/trips/trip_form_screen.dart';
 
 class TripbookApp extends StatelessWidget {
@@ -54,7 +56,7 @@ class TripbookApp extends StatelessWidget {
         settings: settings,
         builder: (_) => TripFormScreen(
           trip: args?.trip,
-          countryName: args?.country?.name.common,
+          countryName: args?.country?.name,
           countryCode: args?.country?.code,
         ),
       );

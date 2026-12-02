@@ -1,181 +1,122 @@
-/// A country from REST Countries (v3.1).
+import 'country_group.dart';
+
+/// A country from the World Bank API v2 (`/v2/country`).
 ///
-/// The API nests `name`, `flags`, `currencies` and `maps`; each nested object
-/// gets its own class and its own `fromJson`, so the model mirrors the wire.
+/// The API nests four group objects (`region`, `adminregion`, `incomeLevel`,
+/// `lendingType`); each is a [CountryGroup]. Coordinates arrive as strings and
+/// are parsed once, at the edge, so no screen calls `double.parse`.
 class Country {
   const Country({
+    required this.id,
     required this.code,
     required this.name,
-    required this.capital,
     required this.region,
-    required this.subregion,
-    required this.population,
-    required this.area,
-    required this.flags,
-    required this.currencies,
-    required this.languages,
-    required this.latlng,
-    required this.timezones,
-    required this.mapUrl,
+    required this.adminRegion,
+    required this.incomeLevel,
+    required this.lendingType,
+    required this.capitalCity,
+    required this.latitude,
+    required this.longitude,
   });
 
-  final String code;
-  final CountryName name;
-  final List<String> capital;
-  final String region;
-  final String? subregion;
-  final int population;
-  final double? area;
-  final CountryFlags flags;
-  final List<Currency> currencies;
-  final List<String> languages;
-  final List<double> latlng;
-  final List<String> timezones;
-  final String? mapUrl;
+  final String id; // World Bank id, e.g. KAZ
+  final String code; // ISO 3166-1 alpha-2, e.g. KZ
+  final String name;
+  final CountryGroup region;
+  final CountryGroup adminRegion;
+  final CountryGroup incomeLevel;
+  final CountryGroup lendingType;
+  final String capitalCity;
+  final double? latitude;
+  final double? longitude;
 
-  factory Country.fromJson(Map<String, dynamic> json) {
-    final nameJson = json['name'] as Map<String, dynamic>;
-    final flagsJson = json['flags'] as Map<String, dynamic>? ?? const {};
-    final currenciesJson =
-        json['currencies'] as Map<String, dynamic>? ?? const {};
-    final languagesJson =
-        json['languages'] as Map<String, dynamic>? ?? const {};
-    final mapsJson = json['maps'] as Map<String, dynamic>? ?? const {};
-    final capitalJson = json['capital'] as List<dynamic>? ?? const [];
-    final latlngJson = json['latlng'] as List<dynamic>? ?? const [];
-    final timezonesJson = json['timezones'] as List<dynamic>? ?? const [];
+  factory Country.fromJson(Map<String, dynamic> json) => Country(
+    id: json['id'] as String? ?? '',
+    code: json['iso2Code'] as String? ?? '',
+    name: json['name'] as String? ?? 'Unknown',
+    region: CountryGroup.fromJson(
+      json['region'] as Map<String, dynamic>? ?? const {},
+    ),
+    adminRegion: CountryGroup.fromJson(
+      json['adminregion'] as Map<String, dynamic>? ?? const {},
+    ),
+    incomeLevel: CountryGroup.fromJson(
+      json['incomeLevel'] as Map<String, dynamic>? ?? const {},
+    ),
+    lendingType: CountryGroup.fromJson(
+      json['lendingType'] as Map<String, dynamic>? ?? const {},
+    ),
+    capitalCity: json['capitalCity'] as String? ?? '',
+    latitude: _coordinate(json['latitude']),
+    longitude: _coordinate(json['longitude']),
+  );
 
-    return Country(
-      code: json['cca2'] as String? ?? '',
-      name: CountryName.fromJson(nameJson),
-      capital: [for (final value in capitalJson) value as String],
-      region: json['region'] as String? ?? 'Unknown',
-      subregion: json['subregion'] as String?,
-      population: (json['population'] as num?)?.toInt() ?? 0,
-      area: (json['area'] as num?)?.toDouble(),
-      flags: CountryFlags.fromJson(flagsJson),
-      currencies: [
-        for (final entry in currenciesJson.entries)
-          Currency.fromJson(
-            entry.key,
-            entry.value as Map<String, dynamic>? ?? const {},
-          ),
-      ],
-      languages: [for (final value in languagesJson.values) value as String],
-      latlng: [for (final value in latlngJson) (value as num).toDouble()],
-      timezones: [for (final value in timezonesJson) value as String],
-      mapUrl: mapsJson['googleMaps'] as String?,
-    );
+  /// The API sends coordinates as strings; `null`/`""` means "not mapped".
+  static double? _coordinate(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    throw const FormatException('coordinate is not a number');
   }
 
-  /// A value a tutorial usually leaves in `build()`.
-  double? get populationPerKm2 {
-    final squareKm = area;
-    if (squareKm == null || squareKm == 0) return null;
-    return population / squareKm;
-  }
+  /// The same shape the API sends, so `fromJson` reads our own cache back.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'iso2Code': code,
+    'name': name,
+    'region': region.toJson(),
+    'adminregion': adminRegion.toJson(),
+    'incomeLevel': incomeLevel.toJson(),
+    'lendingType': lendingType.toJson(),
+    'capitalCity': capitalCity,
+    'longitude': longitude?.toString(),
+    'latitude': latitude?.toString(),
+  };
 
   String get capitalLabel =>
-      capital.isEmpty ? 'No official capital' : capital.join(', ');
+      capitalCity.trim().isEmpty ? 'No capital in the dataset' : capitalCity;
 
-  String get currencyLabel => currencies.isEmpty
-      ? 'No currency data'
-      : currencies
-            .map((currency) => '${currency.name} (${currency.symbol})')
-            .join(', ');
+  String get codeLabel => code.trim().isEmpty ? id : code;
 
-  String get languageLabel =>
-      languages.isEmpty ? 'No language data' : languages.join(', ');
+  bool get hasCoordinates => latitude != null && longitude != null;
+
+  String get coordinatesLabel => hasCoordinates
+      ? '${latitude!.toStringAsFixed(2)}, ${longitude!.toStringAsFixed(2)}'
+      : 'No coordinates';
+
+  /// Flags are not in the World Bank payload; flagcdn keys them by ISO-2.
+  String get flagUrl => code.trim().isEmpty
+      ? ''
+      : 'https://flagcdn.com/w320/${code.trim().toLowerCase()}.png';
+
+  String get flagAlt => '$name flag';
+
+  /// Derived in the model, not in `build()`.
+  String? get mapUrl => hasCoordinates
+      ? 'https://www.google.com/maps?q=$latitude,$longitude'
+      : null;
 
   Country copyWith({
+    String? id,
     String? code,
-    CountryName? name,
-    List<String>? capital,
-    String? region,
-    String? subregion,
-    int? population,
-    double? area,
-    CountryFlags? flags,
-    List<Currency>? currencies,
-    List<String>? languages,
-    List<double>? latlng,
-    List<String>? timezones,
-    String? mapUrl,
+    String? name,
+    CountryGroup? region,
+    CountryGroup? adminRegion,
+    CountryGroup? incomeLevel,
+    CountryGroup? lendingType,
+    String? capitalCity,
+    double? latitude,
+    double? longitude,
   }) => Country(
+    id: id ?? this.id,
     code: code ?? this.code,
     name: name ?? this.name,
-    capital: capital ?? this.capital,
     region: region ?? this.region,
-    subregion: subregion ?? this.subregion,
-    population: population ?? this.population,
-    area: area ?? this.area,
-    flags: flags ?? this.flags,
-    currencies: currencies ?? this.currencies,
-    languages: languages ?? this.languages,
-    latlng: latlng ?? this.latlng,
-    timezones: timezones ?? this.timezones,
-    mapUrl: mapUrl ?? this.mapUrl,
-  );
-}
-
-class CountryName {
-  const CountryName({required this.common, required this.official});
-
-  final String common;
-  final String official;
-
-  factory CountryName.fromJson(Map<String, dynamic> json) => CountryName(
-    common: json['common'] as String? ?? 'Unknown',
-    official: json['official'] as String? ?? 'Unknown',
-  );
-
-  CountryName copyWith({String? common, String? official}) => CountryName(
-    common: common ?? this.common,
-    official: official ?? this.official,
-  );
-}
-
-class CountryFlags {
-  const CountryFlags({required this.png, required this.svg, required this.alt});
-
-  final String png;
-  final String svg;
-  final String alt;
-
-  factory CountryFlags.fromJson(Map<String, dynamic> json) => CountryFlags(
-    png: json['png'] as String? ?? '',
-    svg: json['svg'] as String? ?? '',
-    alt: json['alt'] as String? ?? '',
-  );
-
-  CountryFlags copyWith({String? png, String? svg, String? alt}) =>
-      CountryFlags(
-        png: png ?? this.png,
-        svg: svg ?? this.svg,
-        alt: alt ?? this.alt,
-      );
-}
-
-class Currency {
-  const Currency({
-    required this.code,
-    required this.name,
-    required this.symbol,
-  });
-
-  final String code;
-  final String name;
-  final String symbol;
-
-  factory Currency.fromJson(String code, Map<String, dynamic> json) => Currency(
-    code: code,
-    name: json['name'] as String? ?? code,
-    symbol: json['symbol'] as String? ?? '',
-  );
-
-  Currency copyWith({String? code, String? name, String? symbol}) => Currency(
-    code: code ?? this.code,
-    name: name ?? this.name,
-    symbol: symbol ?? this.symbol,
+    adminRegion: adminRegion ?? this.adminRegion,
+    incomeLevel: incomeLevel ?? this.incomeLevel,
+    lendingType: lendingType ?? this.lendingType,
+    capitalCity: capitalCity ?? this.capitalCity,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
   );
 }

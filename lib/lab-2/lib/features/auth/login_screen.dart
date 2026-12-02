@@ -62,54 +62,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.travel_explore,
-                      size: 72,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Tripbook',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium,
-                    ),
-                    Text(
-                      'Plan trips from a world of countries.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium,
-                    ),
+                    _header(theme),
                     const SizedBox(height: 32),
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autocorrect: false,
-                      validator: _validateEmail,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.mail_outline),
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
+                    _emailField(),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: _obscure,
-                      textInputAction: TextInputAction.done,
-                      validator: _validatePassword,
-                      onFieldSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        border: const OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(
-                            _obscure ? Icons.visibility : Icons.visibility_off,
-                          ),
-                        ),
-                      ),
-                    ),
+                    _passwordField(),
                     if (auth.error != null) ...[
                       const SizedBox(height: 12),
                       Text(
@@ -118,16 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                     const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: auth.busy ? null : _submit,
-                      child: auth.busy
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Sign in'),
-                    ),
+                    _submitButton(auth),
                     const SizedBox(height: 12),
                     Text(
                       'Any email and an 8+ character password. '
@@ -144,4 +92,62 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
+  Widget _header(ThemeData theme) => Column(
+    children: [
+      Icon(Icons.travel_explore, size: 72, color: theme.colorScheme.primary),
+      const SizedBox(height: 16),
+      Text(
+        'Tripbook',
+        textAlign: TextAlign.center,
+        style: theme.textTheme.headlineMedium,
+      ),
+      Text(
+        'Plan trips from a world of countries.',
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodyMedium,
+      ),
+    ],
+  );
+
+  Widget _emailField() => TextFormField(
+    controller: _email,
+    keyboardType: TextInputType.emailAddress,
+    textInputAction: TextInputAction.next,
+    autocorrect: false,
+    validator: _validateEmail,
+    decoration: const InputDecoration(
+      labelText: 'Email',
+      prefixIcon: Icon(Icons.mail_outline),
+      border: OutlineInputBorder(),
+    ),
+  );
+
+  Widget _passwordField() => TextFormField(
+    controller: _password,
+    obscureText: _obscure,
+    textInputAction: TextInputAction.done,
+    validator: _validatePassword,
+    onFieldSubmitted: (_) => _submit(),
+    decoration: InputDecoration(
+      labelText: 'Password',
+      prefixIcon: const Icon(Icons.lock_outline),
+      border: const OutlineInputBorder(),
+      suffixIcon: IconButton(
+        onPressed: () => setState(() => _obscure = !_obscure),
+        icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+      ),
+    ),
+  );
+
+  Widget _submitButton(AuthModel auth) => FilledButton(
+    onPressed: auth.busy ? null : _submit,
+    child: auth.busy
+        ? const SizedBox(
+            height: 20,
+            width: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Text('Sign in'),
+  );
 }

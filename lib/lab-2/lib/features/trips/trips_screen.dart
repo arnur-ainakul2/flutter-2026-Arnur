@@ -7,6 +7,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/ui/app_routes.dart';
 import '../../core/ui/state_views.dart';
 import 'trip.dart';
+import 'trip_form_args.dart';
 import 'trips_model.dart';
 import 'widgets/trip_tile.dart';
 

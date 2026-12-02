@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/ui/state_views.dart';
 import 'trip.dart';
+import 'trip_status.dart';
 import 'trip_validation.dart';
 import 'trips_model.dart';
 
@@ -181,123 +182,129 @@ class _TripFormScreenState extends State<TripFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              TextFormField(
-                controller: _country,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => _touch(),
-                onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                validator: validateCountry,
-                decoration: const InputDecoration(
-                  labelText: 'Country',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _start,
-                readOnly: true,
-                onTap: () => unawaited(_pickDate(start: true)),
-                validator: (_) => validateStartDate(_startDate, _endDate),
-                decoration: const InputDecoration(
-                  labelText: 'Start date',
-                  prefixIcon: Icon(Icons.event),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _end,
-                readOnly: true,
-                onTap: () => unawaited(_pickDate(start: false)),
-                validator: (_) => validateEndDate(_startDate, _endDate),
-                decoration: const InputDecoration(
-                  labelText: 'End date',
-                  prefixIcon: Icon(Icons.event_available),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _budget,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => _touch(),
-                onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                validator: validateBudget,
-                decoration: const InputDecoration(
-                  labelText: 'Budget',
-                  prefixIcon: Icon(Icons.payments_outlined),
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
-                initialValue: _rating,
-                decoration: const InputDecoration(
-                  labelText: 'Rating',
-                  prefixIcon: Icon(Icons.star_outline),
-                  border: OutlineInputBorder(),
-                ),
-                items: [
-                  for (var star = 1; star <= 5; star++)
-                    DropdownMenuItem(
-                      value: star,
-                      child: Text('$star ${star == 1 ? 'star' : 'stars'}'),
-                    ),
-                ],
-                onChanged: (value) {
-                  if (value == null) return;
-                  setState(() => _rating = value);
-                  _touch();
-                },
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<TripStatus>(
-                initialValue: _status,
-                decoration: const InputDecoration(
-                  labelText: 'Status',
-                  prefixIcon: Icon(Icons.flag_outlined),
-                  border: OutlineInputBorder(),
-                ),
-                items: [
-                  for (final status in TripStatus.values)
-                    DropdownMenuItem(value: status, child: Text(status.label)),
-                ],
-                onChanged: (value) {
-                  if (value == null) return;
-                  setState(() => _status = value);
-                  _touch();
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _notes,
-                minLines: 3,
-                maxLines: 5,
-                textInputAction: TextInputAction.newline,
-                onChanged: (_) => _touch(),
-                onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                decoration: const InputDecoration(
-                  labelText: 'Notes',
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
-                ),
-              ),
+              ..._fields(context),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : () => unawaited(_save()),
-                child: _saving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(_editing ? 'Save changes' : 'Add trip'),
-              ),
+              _saveButton(),
             ],
           ),
         ),
       ),
     );
   }
+
+  List<Widget> _fields(BuildContext context) => [
+    TextFormField(
+      controller: _country,
+      textInputAction: TextInputAction.next,
+      onChanged: (_) => _touch(),
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+      validator: validateCountry,
+      decoration: const InputDecoration(
+        labelText: 'Country',
+        border: OutlineInputBorder(),
+      ),
+    ),
+    const SizedBox(height: 16),
+    TextFormField(
+      controller: _start,
+      readOnly: true,
+      onTap: () => unawaited(_pickDate(start: true)),
+      validator: (_) => validateStartDate(_startDate, _endDate),
+      decoration: const InputDecoration(
+        labelText: 'Start date',
+        prefixIcon: Icon(Icons.event),
+        border: OutlineInputBorder(),
+      ),
+    ),
+    const SizedBox(height: 16),
+    TextFormField(
+      controller: _end,
+      readOnly: true,
+      onTap: () => unawaited(_pickDate(start: false)),
+      validator: (_) => validateEndDate(_startDate, _endDate),
+      decoration: const InputDecoration(
+        labelText: 'End date',
+        prefixIcon: Icon(Icons.event_available),
+        border: OutlineInputBorder(),
+      ),
+    ),
+    const SizedBox(height: 16),
+    TextFormField(
+      controller: _budget,
+      keyboardType: TextInputType.number,
+      textInputAction: TextInputAction.next,
+      onChanged: (_) => _touch(),
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+      validator: validateBudget,
+      decoration: const InputDecoration(
+        labelText: 'Budget',
+        prefixIcon: Icon(Icons.payments_outlined),
+        border: OutlineInputBorder(),
+      ),
+    ),
+    const SizedBox(height: 16),
+    DropdownButtonFormField<int>(
+      initialValue: _rating,
+      decoration: const InputDecoration(
+        labelText: 'Rating',
+        prefixIcon: Icon(Icons.star_outline),
+        border: OutlineInputBorder(),
+      ),
+      items: [
+        for (var star = 1; star <= 5; star++)
+          DropdownMenuItem(
+            value: star,
+            child: Text('$star ${star == 1 ? 'star' : 'stars'}'),
+          ),
+      ],
+      onChanged: (value) {
+        if (value == null) return;
+        setState(() => _rating = value);
+        _touch();
+      },
+    ),
+    const SizedBox(height: 16),
+    DropdownButtonFormField<TripStatus>(
+      initialValue: _status,
+      decoration: const InputDecoration(
+        labelText: 'Status',
+        prefixIcon: Icon(Icons.flag_outlined),
+        border: OutlineInputBorder(),
+      ),
+      items: [
+        for (final status in TripStatus.values)
+          DropdownMenuItem(value: status, child: Text(status.label)),
+      ],
+      onChanged: (value) {
+        if (value == null) return;
+        setState(() => _status = value);
+        _touch();
+      },
+    ),
+    const SizedBox(height: 16),
+    TextFormField(
+      controller: _notes,
+      minLines: 3,
+      maxLines: 5,
+      textInputAction: TextInputAction.newline,
+      onChanged: (_) => _touch(),
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+      decoration: const InputDecoration(
+        labelText: 'Notes',
+        alignLabelWithHint: true,
+        border: OutlineInputBorder(),
+      ),
+    ),
+  ];
+
+  Widget _saveButton() => FilledButton(
+    onPressed: _saving ? null : () => unawaited(_save()),
+    child: _saving
+        ? const SizedBox(
+            height: 20,
+            width: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Text(_editing ? 'Save changes' : 'Add trip'),
+  );
 }

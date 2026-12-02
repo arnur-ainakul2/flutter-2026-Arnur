@@ -5,7 +5,7 @@
 abstract final class Env {
   static const catalogueHost = String.fromEnvironment(
     'CATALOGUE_HOST',
-    defaultValue: 'restcountries.com',
+    defaultValue: 'api.worldbank.org',
   );
 
   static const tripsHost = String.fromEnvironment(

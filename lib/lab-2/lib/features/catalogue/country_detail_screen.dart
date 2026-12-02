@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/ui/app_routes.dart';
+import '../trips/trip_form_args.dart';
 import 'country.dart';
 
 class CountryDetailScreen extends StatelessWidget {
@@ -15,7 +15,7 @@ class CountryDetailScreen extends StatelessWidget {
   Future<void> _openMap(BuildContext context) async {
     final raw = country.mapUrl;
     if (raw == null || raw.isEmpty) {
-      _say(context, 'No map link for ${country.name.common}.');
+      _say(context, 'No coordinates for ${country.name}.');
       return;
     }
     final opened = await launchUrl(
@@ -31,7 +31,7 @@ class CountryDetailScreen extends StatelessWidget {
     final saved = await Navigator.of(context)
         .pushNamed(Routes.tripForm, arguments: TripFormArgs(country: country));
     if (saved != null && context.mounted) {
-      _say(context, '${country.name.common} added to your trips.');
+      _say(context, '${country.name} added to your trips.');
     }
   }
 
@@ -43,93 +43,27 @@ class CountryDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final number = NumberFormat.decimalPattern();
 
     return Scaffold(
-      appBar: AppBar(title: Text(country.name.common)),
+      appBar: AppBar(title: Text(country.name)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: country.flags.png.isEmpty
-                  ? const SizedBox(
-                      height: 160,
-                      width: 240,
-                      child: ColoredBox(color: Colors.black12),
-                    )
-                  : Image.network(
-                      country.flags.png,
-                      height: 160,
-                      fit: BoxFit.contain,
-                      semanticLabel: country.flags.alt,
-                      errorBuilder: (_, _, _) => const SizedBox(
-                        height: 160,
-                        width: 240,
-                        child: ColoredBox(
-                          color: Colors.black12,
-                          child: Icon(Icons.flag_outlined, size: 48),
-                        ),
-                      ),
-                    ),
-            ),
-          ),
+          Center(child: _flag()),
           const SizedBox(height: 16),
           Text(
-            country.name.official,
+            country.name,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 4),
           Text(
-            '${country.code} · ${country.region}'
-            '${country.subregion == null ? '' : ' · ${country.subregion}'}',
+            '${country.codeLabel} · ${country.region.label}',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 24),
-          _InfoRow(
-            icon: Icons.location_city,
-            label: 'Capital',
-            value: country.capitalLabel,
-          ),
-          _InfoRow(
-            icon: Icons.groups,
-            label: 'Population',
-            value: number.format(country.population),
-          ),
-          _InfoRow(
-            icon: Icons.map_outlined,
-            label: 'Area',
-            value: country.area == null
-                ? 'Unknown'
-                : '${number.format(country.area)} km²',
-          ),
-          _InfoRow(
-            icon: Icons.density_small,
-            label: 'Density',
-            value: country.populationPerKm2 == null
-                ? 'Unknown'
-                : '${country.populationPerKm2!.toStringAsFixed(1)} /km²',
-          ),
-          _InfoRow(
-            icon: Icons.payments_outlined,
-            label: 'Currency',
-            value: country.currencyLabel,
-          ),
-          _InfoRow(
-            icon: Icons.translate,
-            label: 'Languages',
-            value: country.languageLabel,
-          ),
-          _InfoRow(
-            icon: Icons.schedule,
-            label: 'Timezones',
-            value: country.timezones.isEmpty
-                ? 'Unknown'
-                : country.timezones.join(', '),
-          ),
+          ..._facts(),
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () => unawaited(_addTrip(context)),
@@ -146,6 +80,60 @@ class CountryDetailScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _flag() => ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: country.flagUrl.isEmpty
+        ? const SizedBox(
+            height: 160,
+            width: 240,
+            child: ColoredBox(color: Colors.black12),
+          )
+        : Image.network(
+            country.flagUrl,
+            height: 160,
+            fit: BoxFit.contain,
+            semanticLabel: country.flagAlt,
+            errorBuilder: (_, _, _) => const SizedBox(
+              height: 160,
+              width: 240,
+              child: ColoredBox(
+                color: Colors.black12,
+                child: Icon(Icons.flag_outlined, size: 48),
+              ),
+            ),
+          ),
+  );
+
+  List<Widget> _facts() => [
+    _InfoRow(
+      icon: Icons.location_city,
+      label: 'Capital',
+      value: country.capitalLabel,
+    ),
+    _InfoRow(icon: Icons.public, label: 'Region', value: country.region.label),
+    if (!country.adminRegion.isEmpty)
+      _InfoRow(
+        icon: Icons.account_balance,
+        label: 'Admin region',
+        value: country.adminRegion.label,
+      ),
+    _InfoRow(
+      icon: Icons.trending_up,
+      label: 'Income level',
+      value: country.incomeLevel.label,
+    ),
+    _InfoRow(
+      icon: Icons.account_balance_wallet_outlined,
+      label: 'Lending type',
+      value: country.lendingType.label,
+    ),
+    _InfoRow(
+      icon: Icons.place_outlined,
+      label: 'Coordinates',
+      value: country.coordinatesLabel,
+    ),
+  ];
 }
 
 class _InfoRow extends StatelessWidget {

@@ -5,6 +5,7 @@ import 'package:tripbook/core/api/api_exception.dart';
 import 'package:tripbook/features/catalogue/catalogue_model.dart';
 import 'package:tripbook/features/catalogue/catalogue_repository.dart';
 import 'package:tripbook/features/catalogue/catalogue_screen.dart';
+import 'package:tripbook/features/catalogue/fake_catalogue_repository.dart';
 
 class _ServerRepo implements CatalogueRepository {
   @override

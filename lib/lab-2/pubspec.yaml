@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # versionName+versionCode. People read 1.0.0; the store reads build 1.
 # The build number MUST go up on every upload to Play.
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.3

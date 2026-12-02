@@ -1,0 +1,23 @@
+﻿Keystore: C:\Users\ARnur\keys\upload-keystore.jks
+Alias: upload
+Owner: CN=Arnur Ainakul, OU=Mobile, O=Arnur, L=Almaty, ST=Almaty, C=KZ
+Valid from: Tue Nov 24 21:52:09 QYZT 2026 until: Sat Apr 11 21:52:09 QYZT 2054
+SHA-1:   FD:E1:75:73:BB:53:AA:BF:58:D7:4D:C9:2F:C3:30:18:B8:8E:CA:AD
+SHA-256: 04:37:8F:B2:5B:CD:44:F4:4E:B7:69:34:E6:EA:BB:81:D7:B4:B4:1C:99:1E:06:49:34:52:C4:C3:31:19:1F:E6
+
+Command used for both APKs:
+  apksigner verify --print-certs <apk>
+
+--- tripbook-1.0.0-arm64-v8a.apk ---
+Signer #1 certificate DN: CN=Arnur Ainakul, OU=Mobile, O=Arnur, L=Almaty, ST=Almaty, C=KZ
+Signer #1 certificate SHA-256 digest: 04378fb25bcd44f44eb76934e6eabb81d7b4b41c991e06493452c4c331191fe6
+Signer #1 certificate SHA-1 digest: fde17573bb53aabf58d74dc92fc33018b88ecaad
+Signer #1 certificate MD5 digest: 7b4ea54ec97f7e77953d477cb3d2a7f6
+SHA-256 of the APK file: 47408C76148C545CB86A01770081C0EC709B82D6915D3B241EF875BB03BD3C2D
+
+--- tripbook-1.0.1-arm64-v8a.apk ---
+Signer #1 certificate DN: CN=Arnur Ainakul, OU=Mobile, O=Arnur, L=Almaty, ST=Almaty, C=KZ
+Signer #1 certificate SHA-256 digest: 04378fb25bcd44f44eb76934e6eabb81d7b4b41c991e06493452c4c331191fe6
+Signer #1 certificate SHA-1 digest: fde17573bb53aabf58d74dc92fc33018b88ecaad
+Signer #1 certificate MD5 digest: 7b4ea54ec97f7e77953d477cb3d2a7f6
+SHA-256 of the APK file: 2761A13D842E911FE2EC4392C1B3EAF32377B48E886FDAD1E3F66698F4FA7350

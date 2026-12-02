@@ -14,12 +14,15 @@ class SettingsModel extends ChangeNotifier {
        _defaultRegion = defaultRegion,
        _avatarPath = avatarPath;
 
+  /// The seven World Bank regions, exactly as the API spells them.
   static const regions = <String>[
-    'Asia',
-    'Europe',
-    'Americas',
-    'Africa',
-    'Oceania',
+    'East Asia & Pacific',
+    'Europe & Central Asia',
+    'Latin America & Caribbean',
+    'Middle East, North Africa, Afghanistan & Pakistan',
+    'North America',
+    'South Asia',
+    'Sub-Saharan Africa',
   ];
 
   final SharedPreferencesAsync _prefs;

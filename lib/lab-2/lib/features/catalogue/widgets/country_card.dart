@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../country.dart';
+import 'flag_thumb.dart';
 
 class CountryCard extends StatelessWidget {
   const CountryCard({super.key, required this.country, required this.onTap});
@@ -20,34 +20,9 @@ class CountryCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              _Flag(url: country.flags.png, alt: country.flags.alt),
+              FlagThumb(url: country.flagUrl, alt: country.flagAlt),
               const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      country.name.common,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${country.region} · ${country.capitalLabel}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${NumberFormat.decimalPattern().format(country.population)} people',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
+              Expanded(child: _text(theme)),
               const Icon(Icons.chevron_right),
             ],
           ),
@@ -55,31 +30,31 @@ class CountryCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class _Flag extends StatelessWidget {
-  const _Flag({required this.url, required this.alt});
-
-  final String url;
-  final String alt;
-
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(6),
-    child: SizedBox(
-      width: 56,
-      height: 40,
-      child: url.isEmpty
-          ? const ColoredBox(color: Colors.black12)
-          : Image.network(
-              url,
-              fit: BoxFit.cover,
-              semanticLabel: alt,
-              errorBuilder: (_, _, _) => const ColoredBox(
-                color: Colors.black12,
-                child: Icon(Icons.flag_outlined, size: 20),
-              ),
-            ),
-    ),
+  Widget _text(ThemeData theme) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        country.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleMedium,
+      ),
+      const SizedBox(height: 2),
+      Text(
+        '${country.region.label} · ${country.capitalLabel}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall,
+      ),
+      const SizedBox(height: 4),
+      Text(
+        '${country.codeLabel} · ${country.incomeLevel.label}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall,
+      ),
+    ],
   );
 }

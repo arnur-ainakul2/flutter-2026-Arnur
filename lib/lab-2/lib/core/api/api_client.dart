@@ -16,16 +16,28 @@ import 'api_exception.dart';
 /// The token is read from [SecureStore] here, so no repository and no screen
 /// ever sees it. Tests pass a `MockClient` and a fake store.
 class ApiClient {
-  ApiClient(this._client, {required this.host, SecureStore? store})
-    : _store = store;
+  ApiClient(
+    this._client, {
+    required this.host,
+    SecureStore? store,
+    this.sendToken = true,
+  }) : _store = store;
 
   /// The composition root uses this so it never imports `package:http`.
-  factory ApiClient.create({required String host, SecureStore? store}) =>
-      ApiClient(http.Client(), host: host, store: store);
+  factory ApiClient.create({
+    required String host,
+    SecureStore? store,
+    bool sendToken = true,
+  }) =>
+      ApiClient(http.Client(), host: host, store: store, sendToken: sendToken);
 
   final http.Client _client;
   final SecureStore? _store;
   final String host;
+
+  /// A public host that rejects foreign credentials can opt out; see
+  /// `main.dart` for the trips host.
+  final bool sendToken;
 
   static const _timeout = Duration(seconds: 10);
 
@@ -88,7 +100,7 @@ class ApiClient {
 
   /// The token never leaves this method except as a header.
   Future<Map<String, String>> _headers() async {
-    final token = await _store?.readToken();
+    final token = sendToken ? await _store?.readToken() : null;
     return {
       'Accept': 'application/json',
       'Content-Type': 'application/json',

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripbook/core/api/api_exception.dart';
 import 'package:tripbook/features/auth/auth_model.dart';
-import 'package:tripbook/features/auth/auth_repository.dart';
+import 'package:tripbook/features/auth/fake_auth_repository.dart';
 
 import '../../support/fake_secure_store.dart';
 

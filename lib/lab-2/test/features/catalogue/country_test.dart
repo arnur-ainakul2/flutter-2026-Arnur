@@ -1,58 +1,89 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripbook/features/catalogue/country.dart';
+import 'package:tripbook/features/catalogue/country_group.dart';
 
 void main() {
   final json = <String, dynamic>{
-    'name': {'common': 'Kazakhstan', 'official': 'Republic of Kazakhstan'},
-    'cca2': 'KZ',
-    'capital': ['Astana'],
-    'region': 'Asia',
-    'subregion': 'Central Asia',
-    'population': 19000000,
-    'area': 2724900,
-    'flags': {
-      'png': 'https://flagcdn.com/w320/kz.png',
-      'svg': 'https://flagcdn.com/kz.svg',
-      'alt': 'Kazakhstan flag',
+    'id': 'KAZ',
+    'iso2Code': 'KZ',
+    'name': 'Kazakhstan',
+    'region': {'id': 'ECS', 'iso2code': 'Z7', 'value': 'Europe & Central Asia'},
+    'adminregion': {
+      'id': 'ECA',
+      'iso2code': '7E',
+      'value': 'Europe & Central Asia (excluding high income)',
     },
-    'currencies': {
-      'KZT': {'name': 'Kazakhstani tenge', 'symbol': '₸'},
+    'incomeLevel': {
+      'id': 'UMC',
+      'iso2code': 'XT',
+      'value': 'Upper middle income',
     },
-    'languages': {'kaz': 'Kazakh', 'rus': 'Russian'},
-    'latlng': [48, 68],
-    'timezones': ['UTC+05:00'],
-    'maps': {'googleMaps': 'https://goo.gl/maps/kz'},
+    'lendingType': {'id': 'IBD', 'iso2code': 'XF', 'value': 'IBRD'},
+    'capitalCity': 'Astana',
+    'longitude': '71.4382',
+    'latitude': '51.1879',
   };
 
   group('Country.fromJson', () {
-    test('reads the nested objects and numbers', () {
+    test('reads the nested group objects and coordinates', () {
       final country = Country.fromJson(json);
+      expect(country.id, 'KAZ');
       expect(country.code, 'KZ');
-      expect(country.name.common, 'Kazakhstan');
-      expect(country.name.official, 'Republic of Kazakhstan');
-      expect(country.capital, ['Astana']);
-      expect(country.flags.png, endsWith('kz.png'));
-      expect(country.currencies.single.name, 'Kazakhstani tenge');
-      expect(country.languages, ['Kazakh', 'Russian']);
-      expect(country.latlng, [48.0, 68.0]);
-      expect(country.mapUrl, 'https://goo.gl/maps/kz');
+      expect(country.name, 'Kazakhstan');
+      expect(country.region.value, 'Europe & Central Asia');
+      expect(country.adminRegion.value, contains('excluding high income'));
+      expect(country.incomeLevel.value, 'Upper middle income');
+      expect(country.lendingType.value, 'IBRD');
+      expect(country.capitalCity, 'Astana');
+      expect(country.latitude, closeTo(51.1879, 0.0001));
+      expect(country.longitude, closeTo(71.4382, 0.0001));
     });
 
     test('a wrong type throws at the edge', () {
-      final broken = {...json, 'population': 'many'};
+      final broken = {...json, 'region': 'Europe'};
       expect(() => Country.fromJson(broken), throwsA(isA<TypeError>()));
     });
 
     test('derived values live in the model', () {
       final country = Country.fromJson(json);
       expect(country.capitalLabel, 'Astana');
-      expect(country.populationPerKm2, closeTo(6.97, 0.01));
+      expect(country.codeLabel, 'KZ');
+      expect(country.flagUrl, 'https://flagcdn.com/w320/kz.png');
+      expect(country.flagAlt, 'Kazakhstan flag');
+      expect(country.coordinatesLabel, '51.19, 71.44');
+      expect(country.mapUrl, contains('51.1879'));
+      expect(country.hasCoordinates, isTrue);
+    });
+
+    test('missing coordinates become null, not a crash', () {
+      final country = Country.fromJson({
+        ...json,
+        'latitude': '',
+        'longitude': null,
+      });
+      expect(country.hasCoordinates, isFalse);
+      expect(country.coordinatesLabel, 'No coordinates');
+      expect(country.mapUrl, isNull);
     });
 
     test('copyWith keeps the untouched fields', () {
-      final country = Country.fromJson(json).copyWith(region: 'Europe');
-      expect(country.region, 'Europe');
+      final country = Country.fromJson(json).copyWith(
+        region: const CountryGroup(id: 'ECS', iso2code: 'Z7', value: 'Europe'),
+      );
+      expect(country.region.value, 'Europe');
       expect(country.code, 'KZ');
+    });
+
+    test('toJson round-trips through fromJson', () {
+      final country = Country.fromJson(json);
+      final again = Country.fromJson(country.toJson());
+      expect(again.code, country.code);
+      expect(again.name, country.name);
+      expect(again.region.value, country.region.value);
+      expect(again.incomeLevel.value, country.incomeLevel.value);
+      expect(again.capitalCity, country.capitalCity);
+      expect(again.latitude, country.latitude);
+      expect(again.longitude, country.longitude);
     });
   });
 }

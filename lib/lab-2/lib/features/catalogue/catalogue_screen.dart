@@ -8,6 +8,7 @@ import '../../core/ui/state_views.dart';
 import '../settings/settings_model.dart';
 import 'catalogue_model.dart';
 import 'country.dart';
+import 'country_args.dart';
 import 'widgets/country_card.dart';
 
 class CatalogueScreen extends StatefulWidget {
@@ -69,68 +70,70 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<CatalogueModel>();
-    final regions = SettingsModel.regions;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: TextField(
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              onChanged: _onQueryChanged,
-              onSubmitted: _submit,
-              decoration: InputDecoration(
-                hintText: 'Search countries',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _search.text.isEmpty
-                    ? null
-                    : IconButton(
-                        onPressed: _clearFilters,
-                        icon: const Icon(Icons.clear),
-                      ),
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                const Icon(Icons.public, size: 18),
-                const SizedBox(width: 8),
-                DropdownButton<String>(
-                  value: model.region ?? '',
-                  underline: const SizedBox.shrink(),
-                  items: [
-                    const DropdownMenuItem(
-                      value: '',
-                      child: Text('All regions'),
-                    ),
-                    for (final region in regions)
-                      DropdownMenuItem(value: region, child: Text(region)),
-                  ],
-                  onChanged: (value) {
-                    model.setRegion(
-                      value == null || value.isEmpty ? null : value,
-                    );
-                  },
-                ),
-                const Spacer(),
-                if (model.items.isNotEmpty)
-                  Text('${model.items.length} countries'),
-              ],
-            ),
-          ),
+          _searchField(),
+          _regionRow(model),
           if (model.fromCache) StaleBanner(savedAt: model.savedAt),
           Expanded(child: _body(model)),
         ],
       ),
     );
   }
+
+  Widget _searchField() => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+    child: TextField(
+      controller: _search,
+      textInputAction: TextInputAction.search,
+      onChanged: _onQueryChanged,
+      onSubmitted: _submit,
+      decoration: InputDecoration(
+        hintText: 'Search countries',
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _search.text.isEmpty
+            ? null
+            : IconButton(
+                onPressed: _clearFilters,
+                icon: const Icon(Icons.clear),
+              ),
+        border: const OutlineInputBorder(),
+        isDense: true,
+      ),
+    ),
+  );
+
+  Widget _regionRow(CatalogueModel model) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Row(
+      children: [
+        const Icon(Icons.public, size: 18),
+        const SizedBox(width: 8),
+        Expanded(
+          child: DropdownButton<String>(
+            value: model.region ?? '',
+            isExpanded: true,
+            underline: const SizedBox.shrink(),
+            items: [
+              const DropdownMenuItem(value: '', child: Text('All regions')),
+              for (final region in SettingsModel.regions)
+                DropdownMenuItem(
+                  value: region,
+                  child: Text(region, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) =>
+                model.setRegion(value == null || value.isEmpty ? null : value),
+          ),
+        ),
+        const SizedBox(width: 8),
+        if (model.items.isNotEmpty) Text('${model.items.length} countries'),
+      ],
+    ),
+  );
 
   Widget _body(CatalogueModel model) {
     if (model.loading && model.items.isEmpty) {
@@ -155,38 +158,37 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth >= 600) {
-            final columns = (constraints.maxWidth / 360).floor().clamp(2, 4);
-            return GridView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(12),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                mainAxisExtent: 96,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              itemCount: model.items.length,
-              itemBuilder: (context, index) {
-                final country = model.items[index];
-                return CountryCard(
-                  country: country,
-                  onTap: () => _open(country),
-                );
-              },
-            );
+            return _grid(constraints.maxWidth, model.items);
           }
-          return ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(12),
-            itemCount: model.items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final country = model.items[index];
-              return CountryCard(country: country, onTap: () => _open(country));
-            },
-          );
+          return _list(model.items);
         },
       ),
     );
   }
+
+  Widget _grid(double width, List<Country> items) {
+    final columns = (width / 360).floor().clamp(2, 4);
+    return GridView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(12),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        mainAxisExtent: 96,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, index) =>
+          CountryCard(country: items[index], onTap: () => _open(items[index])),
+    );
+  }
+
+  Widget _list(List<Country> items) => ListView.separated(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.all(12),
+    itemCount: items.length,
+    separatorBuilder: (_, _) => const SizedBox(height: 8),
+    itemBuilder: (context, index) =>
+        CountryCard(country: items[index], onTap: () => _open(items[index])),
+  );
 }

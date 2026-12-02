@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripbook/core/api/api_exception.dart';
+import 'package:tripbook/features/trips/fake_trip_repository.dart';
 import 'package:tripbook/features/trips/trip.dart';
-import 'package:tripbook/features/trips/trip_repository.dart';
 import 'package:tripbook/features/trips/trips_model.dart';
 
 void main() {

@@ -7,13 +7,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/api/api_client.dart';
 import 'core/env.dart';
+import 'core/storage/photo_store.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
-import 'features/auth/auth_repository.dart';
+import 'features/auth/fake_auth_repository.dart';
 import 'features/catalogue/catalogue_cache.dart';
 import 'features/catalogue/catalogue_model.dart';
 import 'features/catalogue/catalogue_repository.dart';
+import 'features/catalogue/fake_catalogue_repository.dart';
+import 'features/catalogue/http_catalogue_repository.dart';
 import 'features/settings/settings_model.dart';
+import 'features/trips/fake_trip_repository.dart';
+import 'features/trips/http_trip_repository.dart';
+import 'features/trips/trip_cache.dart';
 import 'features/trips/trip_repository.dart';
 import 'features/trips/trips_model.dart';
 
@@ -42,7 +48,10 @@ Future<void> main() async {
       CatalogueCache(),
     );
     tripRepository = HttpTripRepository(
-      ApiClient.create(host: Env.tripsHost, store: store),
+      // api.restful-api.dev answers 401 to an Authorization header from a
+      // different issuer, and this public host issued no token: send none.
+      ApiClient.create(host: Env.tripsHost, store: store, sendToken: false),
+      cache: TripCache(),
     );
   }
 
@@ -70,6 +79,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProvider.value(value: catalogue),
         ChangeNotifierProvider.value(value: trips),
+        Provider<PhotoStore>.value(value: PhotoStore()),
       ],
       child: const TripbookApp(),
     ),

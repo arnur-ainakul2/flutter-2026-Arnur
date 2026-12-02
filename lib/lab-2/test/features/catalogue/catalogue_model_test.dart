@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripbook/core/api/api_exception.dart';
 import 'package:tripbook/features/catalogue/catalogue_model.dart';
-import 'package:tripbook/features/catalogue/catalogue_repository.dart';
+import 'package:tripbook/features/catalogue/fake_catalogue_repository.dart';
 
 void main() {
   test('load puts the fake countries into items', () async {
@@ -15,14 +15,17 @@ void main() {
   test('a query asks the repository for the filtered list', () async {
     final model = CatalogueModel(FakeCatalogueRepository());
     await model.load(query: 'jap');
-    expect(model.items.single.name.common, 'Japan');
+    expect(model.items.single.name, 'Japan');
     expect(model.query, 'jap');
   });
 
   test('a region filters through the repository', () async {
-    final model = CatalogueModel(FakeCatalogueRepository(), region: 'Americas');
+    final model = CatalogueModel(
+      FakeCatalogueRepository(),
+      region: 'Latin America & Caribbean',
+    );
     await model.load();
-    expect(model.items.single.name.common, 'Brazil');
+    expect(model.items.single.name, 'Brazil');
   });
 
   test('NoConnection becomes an error, not an empty list', () async {

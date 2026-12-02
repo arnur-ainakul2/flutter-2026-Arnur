@@ -3,26 +3,18 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import 'cached_catalogue.dart';
 import 'country.dart';
-
-/// A cached catalogue plus the moment it was saved.
-class CachedCatalogue {
-  const CachedCatalogue({required this.items, required this.savedAt});
-
-  final List<Country> items;
-  final DateTime savedAt;
-
-  CachedCatalogue copyWith({List<Country>? items, DateTime? savedAt}) =>
-      CachedCatalogue(
-        items: items ?? this.items,
-        savedAt: savedAt ?? this.savedAt,
-      );
-}
 
 /// The last good catalogue lives in Documents, not Temporary.
 class CatalogueCache {
+  CatalogueCache({Future<Directory> Function()? documents})
+    : _documents = documents ?? getApplicationDocumentsDirectory;
+
+  final Future<Directory> Function() _documents;
+
   Future<File> _file() async {
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await _documents();
     return File('${dir.path}/tripbook_catalogue.json');
   }
 
@@ -31,7 +23,7 @@ class CatalogueCache {
     await file.writeAsString(
       jsonEncode({
         'savedAt': DateTime.now().toIso8601String(),
-        'items': [for (final country in items) _toJson(country)],
+        'items': [for (final country in items) country.toJson()],
       }),
     );
   }
@@ -60,31 +52,4 @@ class CatalogueCache {
       return null; // an old model shape is not worth a crash
     }
   }
-
-  /// The API shape, so `Country.fromJson` reads the cache back unchanged.
-  Map<String, dynamic> _toJson(Country country) => {
-    'cca2': country.code,
-    'name': {'common': country.name.common, 'official': country.name.official},
-    'capital': country.capital,
-    'region': country.region,
-    'subregion': country.subregion,
-    'population': country.population,
-    'area': country.area,
-    'flags': {
-      'png': country.flags.png,
-      'svg': country.flags.svg,
-      'alt': country.flags.alt,
-    },
-    'currencies': {
-      for (final currency in country.currencies)
-        currency.code: {'name': currency.name, 'symbol': currency.symbol},
-    },
-    'languages': {
-      for (var i = 0; i < country.languages.length; i++)
-        'l$i': country.languages[i],
-    },
-    'latlng': country.latlng,
-    'timezones': country.timezones,
-    'maps': {'googleMaps': country.mapUrl},
-  };
 }

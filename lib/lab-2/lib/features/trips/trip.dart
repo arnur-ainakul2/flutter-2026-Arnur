@@ -1,6 +1,8 @@
+import 'trip_status.dart';
+
 /// The user's own resource: a trip saved to the CRUD backend.
 ///
-/// Eight fields, dates as [DateTime], numbers read as `num` and converted.
+/// Ten fields, dates as [DateTime], numbers read as `num` and converted.
 class Trip {
   const Trip({
     required this.id,
@@ -104,21 +106,4 @@ class Trip {
     status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
   );
-}
-
-enum TripStatus {
-  planned('Planned'),
-  booked('Booked'),
-  done('Done');
-
-  const TripStatus(this.label);
-
-  final String label;
-
-  static TripStatus fromJson(String? raw) {
-    for (final status in TripStatus.values) {
-      if (status.name == raw) return status;
-    }
-    return TripStatus.planned;
-  }
 }

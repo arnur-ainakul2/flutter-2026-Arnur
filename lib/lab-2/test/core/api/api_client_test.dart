@@ -82,6 +82,22 @@ void main() {
     expect(seen.headers['Authorization'], 'Bearer secret-token');
   });
 
+  test('a host can opt out of the token header', () async {
+    final store = FakeSecureStore(token: 'secret-token');
+    late http.Request seen;
+    final api = ApiClient(
+      MockClient((request) async {
+        seen = request;
+        return http.Response('[]', 200);
+      }),
+      host: 'example.test',
+      store: store,
+      sendToken: false,
+    );
+    await api.getJson(api.uri('/objects'));
+    expect(seen.headers.containsKey('Authorization'), isFalse);
+  });
+
   test('a request that never answers becomes NoConnection after 10 s', () {
     fakeAsync((async) {
       final api = apiWith(MockClient((_) => Completer<http.Response>().future));
