@@ -44,7 +44,7 @@ be moved behind pull requests before the defence (R2).
 `git shortlog -sn` on the day this file was written:
 
 ```
-    48  Arnur Ainakul
+    50  Arnur Ainakul
      1  arnur-ainakul2
 ```
 
