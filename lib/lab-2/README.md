@@ -201,7 +201,7 @@ The pair is not formed yet; `TEAM.md` records the owner table, the PR workflow,
 | 8 | `--release --split-per-abi --obfuscate --split-debug-info` | `releases/v1.0.0`, `releases/v1.0.1` |
 | 9 | Symbols archived per version | `releases/v1.0.0/symbols`, `releases/v1.0.1/symbols` |
 | 10 | Installed from the file on a real phone over mobile data | **owner task** — arm64 APK is attached to both releases |
-| 11 | Two GitHub Releases with the arm64 APK | v1.0.0 and v1.0.1 on the repository's Releases page |
+| 11 | Two GitHub Releases with the arm64 APK | `lab2-v1.0.0` and `lab2-v1.0.1`; the plain `v1.0.1` tag belongs to Practice 14 |
 | 12 | Icon, splash, app name, INTERNET, only used permissions | `assets/branding/`, `android/app/src/main/AndroidManifest.xml`, `ios/Runner/Info.plist` |
 | 13 | About shows version, mode, Env.name and hosts | `docs/about.png` (release build) |
 | 14 | README / TEAM / CHANGELOG / docs complete | this file, `TEAM.md`, `CHANGELOG.md`, `docs/` |

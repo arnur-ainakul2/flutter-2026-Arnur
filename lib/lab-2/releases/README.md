@@ -1,9 +1,10 @@
 # Releases
 
-Two signed, obfuscated arm64 APKs, one per GitHub Release (R4, R44). Both were
-built from the final source — the World Bank catalogue, the trip cache and the
-token rules — so `1.0.0` and `1.0.1` differ only by version code/name. The
-`1.0.1` APK is the one to install.
+Two signed, obfuscated arm64 APKs, one per GitHub Release (R4, R44). The tags
+are `lab2-v1.0.0` and `lab2-v1.0.1` because the repository's plain `v1.0.1`
+tag already belongs to Practice 14. Both were built from the final source — the
+World Bank catalogue, the trip cache and the token rules — so `1.0.0` and
+`1.0.1` differ only by version code/name. The `1.0.1` APK is the one to install.
 
 | Version | Build | File | Size | SHA-256 |
 |---|---|---|---|---|
